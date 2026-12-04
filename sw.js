@@ -1,6 +1,6 @@
 // Service worker: guarda a aplicação para funcionar sem Internet. Os dados estão no IndexedDB.
-const CACHE = 'energia-f0b67feaa3f6';
-const FICHEIROS = ["./app.css","./app.js","./app.js.LEGAL.txt","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest","./parte-chunk-UBAXQK4C.js","./parte-pdf-GR5ZI7JY.js","./pdf.worker.min.mjs"];
+const CACHE = 'energia-5387635eaf97';
+const FICHEIROS = ["./app.css","./app.js","./app.js.LEGAL.txt","./icons/icon-192.png","./icons/icon-512.png","./icons/maskable-512.png","./index.html","./manifest.webmanifest","./parte-chunk-TGMXKE2Q.js","./parte-pdf-LRSP5NQS.js","./pdf.worker.min.mjs"];
 
 self.addEventListener('install', (e) =>
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FICHEIROS.map((f) => new Request(f, { cache: 'reload' }))))));

@@ -4,7 +4,8 @@ import { emFilas } from './filas.js';
 
 pdfjs.GlobalWorkerOptions.workerSrc = './pdf.worker.min.mjs';
 
-export async function textoDoPdf(ficheiro) {
+/** Fragmentos de texto, com a posição, de cada uma das primeiras 10 páginas. */
+export async function paginasDoPdf(ficheiro) {
   const tarefa = pdfjs.getDocument({ data: new Uint8Array(await ficheiro.arrayBuffer()) });
   try {
     const doc = await tarefa.promise;
@@ -13,10 +14,12 @@ export async function textoDoPdf(ficheiro) {
       const { items } = await (await doc.getPage(n)).getTextContent();
       // Texto rodado (notas na margem) é ignorado para não se misturar com as tabelas.
       const uteis = items.filter((it) => it.str?.trim() && Math.abs(it.transform[1]) < 0.01);
-      saida.push(...emFilas(uteis.map((it) => ({ x: it.transform[4], y: it.transform[5], s: it.str }))));
+      saida.push(uteis.map((it) => ({ x: it.transform[4], y: it.transform[5], s: it.str })));
     }
-    return saida.join('\n');
+    return saida;
   } finally {
     await tarefa.destroy();
   }
 }
+
+export const textoDoPdf = async (ficheiro) => (await paginasDoPdf(ficheiro)).flatMap((p) => emFilas(p)).join('\n');

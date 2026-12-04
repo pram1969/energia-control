@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { LuFileText, LuClipboardPaste } from 'react-icons/lu';
 import { Cartao, Botao, Aviso, Campo } from './base.jsx';
 import { extrair } from '../lib/extrair.js';
+import Diagnostico from './Diagnostico.jsx';
 
 export default function Leitura({ aplicar }) {
   const [texto, setTexto] = useState('');
@@ -53,6 +54,7 @@ export default function Leitura({ aplicar }) {
         <Campo rotulo="Texto da fatura" className="mt-2"><textarea rows="5" className="campo" value={texto} onChange={(e) => setTexto(e.target.value)} /></Campo>
         <Botao v="secundario" className="mt-2 w-full" disabled={!texto.trim()} onClick={() => usar(texto)}><LuClipboardPaste /> Ler texto colado</Botao>
       </details>
+      <Diagnostico />
       {msg && <Aviso nivel={msg.erro ? 'subida' : 'aviso'}>{msg.linhas.map((l) => <p key={l}>{l}</p>)}</Aviso>}
     </Cartao>
   );
