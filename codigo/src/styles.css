@@ -1,0 +1,3 @@
+@import "tailwindcss";
+@layer base { body { @apply bg-slate-50 text-slate-900 antialiased; -webkit-tap-highlight-color: transparent; } }
+@utility campo { @apply mt-1 block w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200; }

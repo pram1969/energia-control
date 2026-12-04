@@ -1,0 +1,13 @@
+{
+  "name": "energia-control",
+  "version": "0.2.2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.js",
+    "preview": "npm run build && python3 -m http.server 8080 -d dist"
+  },
+  "dependencies": { "pdfjs-dist": "^6.2.0", "react": "^19.2.0", "react-dom": "^19.2.0", "react-icons": "^5.5.0" },
+  "devDependencies": { "esbuild": "^0.28.0", "tailwindcss": "^4.3.0" }
+}

@@ -1,0 +1,4 @@
+node_modules/
+codigo/dist/
+energia-control-*.json
+*.pdf
