@@ -91,3 +91,14 @@ test('coluna ligeiramente acima fica na mesma linha; linhas vizinhas não se jun
   const itens = [{ x: 0, y: 100, s: 'A' }, { x: 50, y: 104, s: '1,00' }, { x: 0, y: 83, s: 'B' }, { x: 50, y: 87, s: '2,00' }];
   assert.deepEqual(emFilas(itens), ['A 1,00', 'B 2,00']);
 });
+
+test('período: o título manda e taxas ao mês civil não decidem o fim', () => {
+  const linhas = `Energia Simples 100 kWh 0,1500 € 15,00 € 23% 04-11-2026 02-12-2026
+Potência contratada 29 Dia 0,3000 € 8,70 € 23% 04-11-2026 02-12-2026
+Taxa DGEG 01-12-2026 31-12-2026 0,07€ 23%
+Contribuição Audiovisual 01-12-2026 31-12-2026 2,85€ 6%`;
+  const sem = extrair(linhas);
+  assert.deepEqual([sem.inicio, sem.fim], ['2026-11-04', '2026-12-02']);
+  const com = extrair(`Período de Faturação\nFT1 10-12-2026 20-12-2026 04-11-2026 a 02-12-2026\n${linhas}\nConta Corrente de 07-11-2026 a 29-11-2026`);
+  assert.deepEqual([com.inicio, com.fim], ['2026-11-04', '2026-12-02']);
+});

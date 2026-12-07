@@ -134,7 +134,11 @@ export function extrair(texto) {
 
   const periodo = new RegExp(`${DATA}\\s*(?:a|até|[-–—])\\s*${DATA}`, 'gi');
   const candidatos = [...tudo.matchAll(periodo)]
-    .map((m) => ({ inicio: paraIso(m[1]), fim: paraIso(m[2]), rotulado: /per[íi]odo|fatura[çc][ãa]o/i.test(tudo.slice(Math.max(0, m.index - 60), m.index)) }))
+    .map((m) => {
+      const antes = tudo.slice(Math.max(0, m.index - 120), m.index);
+      const rotulado = /per[íi]odo (de )?fatura|per[íi]odo faturado/i.test(antes) && !/conta corrente/i.test(antes.slice(-50));
+      return { inicio: paraIso(m[1]), fim: paraIso(m[2]), rotulado };
+    })
     .filter((p) => p.inicio && p.fim && p.fim >= p.inicio);
 
   const kva = /(\d{1,2}(?:[.,]\d{1,2})?)\s?kva\b/i.exec(tudo);
@@ -151,10 +155,13 @@ export function extrair(texto) {
     const d = par.exec(l);
     if (d && paraIso(d[1]) && paraIso(d[2])) datasLinhas.push([paraIso(d[1]), paraIso(d[2])]);
   }
-  // As datas das próprias parcelas são a indicação mais fiável do período.
-  const p = datasLinhas.length
-    ? { inicio: datasLinhas.map((d) => d[0]).sort()[0], fim: datasLinhas.map((d) => d[1]).sort().at(-1) }
-    : candidatos.find((x) => x.rotulado) || candidatos[0];
+  // Ordem de confiança: período com o título "Período de Faturação"; depois o período mais
+  // repetido nas parcelas (taxas mensais acabam no fim do mês civil e não podem decidir o fim).
+  const rotulado = candidatos.find((x) => x.rotulado);
+  const contagem = new Map();
+  for (const [i, f] of datasLinhas) contagem.set(`${i}|${f}`, (contagem.get(`${i}|${f}`) || 0) + 1);
+  const maisComum = [...contagem.entries()].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0];
+  const p = rotulado || (maisComum && { inicio: maisComum[0].split('|')[0], fim: maisComum[0].split('|')[1] }) || candidatos[0];
   if (p) { r.inicio = p.inicio; r.fim = p.fim; }
   const periodos = new Set(r.linhas.filter((l) => l.tipo === 'energia').map((l) => l.periodo));
   r.opcao = periodos.has('ponta') || periodos.has('cheias') ? 'tri' : periodos.has('vazio') ? 'bi' : 'simples';
