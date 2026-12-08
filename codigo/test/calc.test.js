@@ -1,7 +1,7 @@
 // Valores de teste inventados apenas para verificar a aritmética. Não são preços de mercado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { r2, dias, totais, analisar, resumoAnual, poupancaSocial, resumoSocial, socialTerminou, DIAS_MES, porMes, alertas, sobreposicoes, contratoAtual, vespera } from '../src/lib/calc.js';
+import { r2, dias, totais, analisar, resumoAnual, poupancaSocial, resumoSocial, resumoPago, socialTerminou, DIAS_MES, porMes, alertas, sobreposicoes, contratoAtual, vespera } from '../src/lib/calc.js';
 import { parseNum } from '../src/lib/format.js';
 import { validar } from '../src/lib/backup.js';
 
@@ -113,4 +113,12 @@ test('cópia com definições: aceita as válidas e rejeita as inválidas', () =
   assert.ok(validar({ ...base, definicoes: [{ id: 'tarifaSocial', fim: '2026-11-30' }, { id: 'x', fim: null }] }));
   assert.throws(() => validar({ ...base, definicoes: [{ id: 'tarifaSocial', fim: 'ontem' }] }), /definição inválida/);
   assert.throws(() => validar({ ...base, definicoes: {} }), /definição inválida/);
+});
+
+test('valores reais: soma dos totais e poupança, sem estimativas', () => {
+  const social = { id: 's', energia: 'ele', inicio: '2026-01-01', fim: '2026-01-31', total: 18.45, linhas: [
+    { tipo: 'energia', qtd: 100, preco: 0.2, iva: 23 }, { tipo: 'desconto', descricao: 'Desc. Tar. Social', qtd: 100, preco: -0.05, iva: 23 }] };
+  const r = resumoPago([social, fat('g', '2026-02-01', '2026-02-28', 10, 1, 12.3, 'gas')]);
+  assert.deepEqual([r.n, r.total, r.ele, r.gas, r.poupado, r.de, r.ate], [2, 30.75, 18.45, 12.3, 6.15, '2026-01-01', '2026-02-28']);
+  assert.equal(resumoPago([]), null);
 });

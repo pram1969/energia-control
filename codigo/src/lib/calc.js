@@ -66,6 +66,22 @@ export function resumoSocial(faturas) {
   };
 }
 
+/** Totais realmente faturados nas faturas guardadas (soma dos totais, sem estimativas). */
+export function resumoPago(faturas) {
+  if (!faturas.length) return null;
+  const por = (e) => r2(faturas.filter((f) => f.energia === e).reduce((s, f) => s + f.total, 0));
+  const social = faturas.reduce((s, f) => s + poupancaSocial(f), 0);
+  return {
+    n: faturas.length,
+    total: r2(faturas.reduce((s, f) => s + f.total, 0)),
+    ele: por('ele'),
+    gas: por('gas'),
+    de: faturas.map((f) => f.inicio).sort()[0],
+    ate: faturas.map((f) => f.fim).sort().at(-1),
+    poupado: r2(social),
+  };
+}
+
 /** A tarifa social terminou se a data de fim guardada já passou. */
 export const socialTerminou = (definicoes, hojeIso) => {
   const d = (definicoes || []).find((x) => x.id === 'tarifaSocial');

@@ -3,6 +3,7 @@ import { Titulo, Cartao, Ligacao, Aviso, Linha, NOMES } from './base.jsx';
 import { eur, num, data, hoje } from '../lib/format.js';
 import { resumoAnual, porMes, alertas, contratoAtual, socialTerminou } from '../lib/calc.js';
 import TarifaSocial from './TarifaSocial.jsx';
+import ValoresReais from './ValoresReais.jsx';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -59,6 +60,7 @@ export default function Painel({ faturas, contratos, definicoes, recarregar }) {
             {presentes.length ? presentes.map((e) => NOMES[e]).join(' + ') : 'Registe a primeira fatura para ver os seus valores.'}
           </p>
         </Cartao>
+        <ValoresReais faturas={faturas} />
         <TarifaSocial faturas={faturas} definicoes={definicoes} recarregar={recarregar} agora={agora} />
         {!faturas.length && <Ligacao href="#/fatura/nova" className="w-full"><LuPlus /> Registar fatura</Ligacao>}
         <div className="grid grid-cols-2 gap-3">
