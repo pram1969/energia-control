@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { LuPlus, LuPaperclip, LuPencil, LuTrash2, LuZap, LuFlame } from 'react-icons/lu';
 import { Titulo, Cartao, Ligacao, Botao, Aviso, Linha, NOMES, OPCOES } from './base.jsx';
 import { eur, num, data } from '../lib/format.js';
-import { analisar, compararComAnterior, valorLinha } from '../lib/calc.js';
+import { analisar, compararComAnterior, valorLinha, poupancaSocial } from '../lib/calc.js';
 import * as db from '../lib/db.js';
 
 export function ListaFaturas({ faturas }) {
@@ -89,6 +89,7 @@ export function DetalheFatura({ fatura: f, faturas, documentos, recarregar }) {
           {f.linhas.map((l, i) => (
             <Linha key={i} rotulo={`${l.descricao} · ${num(l.qtd, 3)} × ${num(l.preco, 6)} (IVA ${l.iva}%)`} valor={eur(valorLinha(l))} />
           ))}
+          {poupancaSocial(f) > 0 && <p className="mt-2 text-sm font-medium text-green-700">Poupança com a tarifa social nesta fatura: {eur(poupancaSocial(f))} (IVA incluído).</p>}
           <hr className="my-2 border-slate-200" />
           <Linha rotulo="Soma sem IVA" valor={eur(a.calculado.semIva)} />
           {a.calculado.porTaxa.map((t) => <Linha key={t.taxa} rotulo={`IVA ${t.taxa}% sobre ${eur(t.base)}`} valor={eur(t.iva)} />)}

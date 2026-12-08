@@ -1,7 +1,7 @@
 // Valores de teste inventados apenas para verificar a aritmética. Não são preços de mercado.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { r2, dias, totais, analisar, resumoAnual, porMes, alertas, sobreposicoes, contratoAtual, vespera } from '../src/lib/calc.js';
+import { r2, dias, totais, analisar, resumoAnual, poupancaSocial, resumoSocial, socialTerminou, DIAS_MES, porMes, alertas, sobreposicoes, contratoAtual, vespera } from '../src/lib/calc.js';
 import { parseNum } from '../src/lib/format.js';
 import { validar } from '../src/lib/backup.js';
 
@@ -85,4 +85,32 @@ test('cópia com registos incompletos é rejeitada antes de gravar', () => {
   assert.throws(() => validar({ ...base, contratos: [{ ...contrato, precos: undefined }] }), /contrato inválido/);
   assert.throws(() => validar({ ...base, contratos: [{ ...contrato, opcao: 'x' }] }), /contrato inválido/);
   assert.throws(() => validar({ ...base, faturas: [null] }), /fatura inválida/);
+});
+
+test('tarifa social: poupança com IVA, resumo e projeção sem desconto', () => {
+  const social = (id, inicio, fim) => ({ id, energia: 'ele', inicio, fim, total: 18.45, linhas: [
+    { tipo: 'energia', qtd: 100, preco: 0.2, iva: 23 },
+    { tipo: 'desconto', descricao: 'Desc. Tar. Social Energia', qtd: 100, preco: -0.05, iva: 23 }] });
+  const f = social('a', '2026-01-01', '2026-01-31');
+  assert.equal(poupancaSocial(f), 6.15); // (20,00 - 15,00) x 1,23
+  assert.equal(poupancaSocial(fat('x', '2026-01-01', '2026-01-31', 100, 0.2, 24.6)), 0);
+  assert.equal(poupancaSocial({ ...f, linhas: f.linhas.map((l) => ({ ...l, descricao: 'Desconto comercial' })) }), 0);
+  const r = resumoSocial([f, social('b', '2026-02-01', '2026-02-28'), fat('c', '2026-03-01', '2026-03-31', 1, 1, 1.23)]);
+  assert.deepEqual([r.faturas, r.total, r.de, r.ate], [2, 12.3, '2026-01-01', '2026-02-28']);
+  assert.equal(resumoSocial([fat('c', '2026-03-01', '2026-03-31', 1, 1, 1.23)]), null);
+  const com = resumoAnual([f], 'ele'), sem = resumoAnual([f], 'ele', { semSocial: true });
+  assert.equal(com.mensal, r2(18.45 / 31 * DIAS_MES));
+  assert.equal(sem.mensal, r2(24.6 / 31 * DIAS_MES));
+  assert.ok(sem.anual > com.anual);
+  assert.equal(socialTerminou([{ id: 'tarifaSocial', fim: '2026-11-30' }], '2026-12-01'), true);
+  assert.equal(socialTerminou([{ id: 'tarifaSocial', fim: '2026-11-30' }], '2026-11-30'), false);
+  assert.equal(socialTerminou([{ id: 'tarifaSocial', fim: null }], '2026-12-01'), false);
+  assert.equal(socialTerminou(undefined, '2026-12-01'), false);
+});
+test('cópia com definições: aceita as válidas e rejeita as inválidas', () => {
+  const base = { formato: 'energia-control', versao: 1, faturas: [], contratos: [], documentos: [] };
+  assert.ok(validar(base));
+  assert.ok(validar({ ...base, definicoes: [{ id: 'tarifaSocial', fim: '2026-11-30' }, { id: 'x', fim: null }] }));
+  assert.throws(() => validar({ ...base, definicoes: [{ id: 'tarifaSocial', fim: 'ontem' }] }), /definição inválida/);
+  assert.throws(() => validar({ ...base, definicoes: {} }), /definição inválida/);
 });

@@ -19,6 +19,8 @@ export function validar(obj) {
   for (const c of obj.contratos)
     if (!c?.id || !['ele', 'gas'].includes(c.energia) || !isData(c.inicio) || typeof c.comercializador !== 'string' ||
         !OPCOES.includes(c.opcao) || !c.precos || !Object.values(c.precos).every(isNum)) falha('A cópia contém um contrato inválido.');
+  if (obj.definicoes !== undefined && (!Array.isArray(obj.definicoes) || !obj.definicoes.every((d) => d && typeof d.id === 'string' && (d.fim == null || isData(d.fim)))))
+    falha('A cópia contém uma definição inválida.');
   for (const d of obj.documentos)
     if (!d?.id || !d.faturaId || typeof d.base64 !== 'string') falha('A cópia contém um documento inválido.');
   return obj;

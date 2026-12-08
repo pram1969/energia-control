@@ -1,7 +1,8 @@
 import { LuZap, LuFlame, LuPlus } from 'react-icons/lu';
 import { Titulo, Cartao, Ligacao, Aviso, Linha, NOMES } from './base.jsx';
 import { eur, num, data, hoje } from '../lib/format.js';
-import { resumoAnual, porMes, alertas, contratoAtual } from '../lib/calc.js';
+import { resumoAnual, porMes, alertas, contratoAtual, socialTerminou } from '../lib/calc.js';
+import TarifaSocial from './TarifaSocial.jsx';
 
 const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
 
@@ -35,9 +36,10 @@ function Grafico({ dados }) {
   );
 }
 
-export default function Painel({ faturas, contratos }) {
+export default function Painel({ faturas, contratos, definicoes, recarregar }) {
   const agora = hoje();
-  const r = { ele: resumoAnual(faturas, 'ele'), gas: resumoAnual(faturas, 'gas') };
+  const opcoes = { semSocial: socialTerminou(definicoes, agora) };
+  const r = { ele: resumoAnual(faturas, 'ele', opcoes), gas: resumoAnual(faturas, 'gas', opcoes) };
   const presentes = ['ele', 'gas'].filter((e) => r[e]);
   const lista = alertas(faturas, contratos, agora);
   const fornecedor = (e) => {
@@ -51,12 +53,13 @@ export default function Painel({ faturas, contratos }) {
       <Titulo>Energia Control</Titulo>
       <div className="space-y-3">
         <Cartao destaque>
-          <p className="text-sm text-blue-100">Despesa anual {presentes.some((e) => !r[e].completo) ? '(estimativa)' : ''}</p>
+          <p className="text-sm text-blue-100">Despesa anual {opcoes.semSocial ? '(estimativa, sem tarifa social)' : presentes.some((e) => !r[e].completo) ? '(estimativa)' : ''}</p>
           <p className="text-4xl font-bold tabular-nums">{presentes.length ? eur(presentes.reduce((s, e) => s + r[e].anual, 0)) : '—'}</p>
           <p className="mt-1 text-sm text-blue-100">
             {presentes.length ? presentes.map((e) => NOMES[e]).join(' + ') : 'Registe a primeira fatura para ver os seus valores.'}
           </p>
         </Cartao>
+        <TarifaSocial faturas={faturas} definicoes={definicoes} recarregar={recarregar} agora={agora} />
         {!faturas.length && <Ligacao href="#/fatura/nova" className="w-full"><LuPlus /> Registar fatura</Ligacao>}
         <div className="grid grid-cols-2 gap-3">
           {['ele', 'gas'].map((e) => {

@@ -46,6 +46,32 @@ export function analisar(f) {
   };
 }
 
+const ehSocial = (l) => l.tipo === 'desconto' && /social/i.test(l.descricao || '');
+
+/** Quanto a tarifa social reduziu esta fatura, com IVA: total sem essas linhas menos o total faturado. */
+export const poupancaSocial = (f) => r2(totais(f.linhas.filter((l) => !ehSocial(l))).total - totais(f.linhas).total);
+
+/** Resumo do que se poupou com a tarifa social nas faturas guardadas (linhas de desconto com "social" na descrição). */
+export function resumoSocial(faturas) {
+  const com = faturas.map((f) => ({ f, p: poupancaSocial(f) })).filter((x) => x.p > 0);
+  if (!com.length) return null;
+  const total = r2(com.reduce((s, x) => s + x.p, 0));
+  const diasTotal = com.reduce((s, x) => s + dias(x.f.inicio, x.f.fim), 0);
+  return {
+    faturas: com.length,
+    total,
+    de: com.map((x) => x.f.inicio).sort()[0],
+    ate: com.map((x) => x.f.fim).sort().at(-1),
+    porMes: r2((total / diasTotal) * DIAS_MES),
+  };
+}
+
+/** A tarifa social terminou se a data de fim guardada já passou. */
+export const socialTerminou = (definicoes, hojeIso) => {
+  const d = (definicoes || []).find((x) => x.id === 'tarifaSocial');
+  return Boolean(d?.fim && d.fim < hojeIso);
+};
+
 /** Faturas do mesmo tipo de energia com dias em comum (possíveis duplicados). */
 export function sobreposicoes(faturas) {
   const res = [];
@@ -61,12 +87,12 @@ export function sobreposicoes(faturas) {
  * Distribui cada fatura pelos seus dias. Se dois períodos se sobrepõem,
  * cada dia conta uma só vez (prevalece a fatura com fim mais recente).
  */
-function porDia(faturas) {
+function porDia(faturas, semSocial = false) {
   const mapa = new Map();
   for (const f of [...faturas].sort((a, b) => a.fim.localeCompare(b.fim))) {
     const a = analisar(f);
-    for (let d = dia(f.inicio); d <= dia(f.fim); d++)
-      mapa.set(d, { eur: f.total / a.dias, kwh: a.kwh / a.dias });
+    const eur = (f.total + (semSocial ? poupancaSocial(f) : 0)) / a.dias;
+    for (let d = dia(f.inicio); d <= dia(f.fim); d++) mapa.set(d, { eur, kwh: a.kwh / a.dias });
   }
   return mapa;
 }
@@ -75,12 +101,12 @@ function porDia(faturas) {
  * Resumo dos últimos 365 dias terminados na fatura mais recente de uma energia.
  * Com menos de 360 dias cobertos o valor anual é uma projeção linear.
  */
-export function resumoAnual(faturas, energia) {
+export function resumoAnual(faturas, energia, { semSocial = false } = {}) {
   const lista = faturas.filter((f) => f.energia === energia);
   if (!lista.length) return null;
   const ultimoDia = Math.max(...lista.map((f) => dia(f.fim)));
   let cobertos = 0, total = 0, kwh = 0;
-  for (const [d, v] of porDia(lista)) {
+  for (const [d, v] of porDia(lista, semSocial)) {
     if (d > ultimoDia - 365) { cobertos++; total += v.eur; kwh += v.kwh; }
   }
   const completo = cobertos >= 360;

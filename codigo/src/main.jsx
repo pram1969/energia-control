@@ -21,8 +21,8 @@ function App() {
   const [novaVersao, setNovaVersao] = useState(null);
 
   const recarregar = useCallback(async () => {
-    const [faturas, contratos, documentos] = await Promise.all(['faturas', 'contratos', 'documentos'].map(db.listar));
-    setDados({ faturas, contratos, documentos });
+    const [faturas, contratos, documentos, definicoes] = await Promise.all(['faturas', 'contratos', 'documentos', 'definicoes'].map(db.listar));
+    setDados({ faturas, contratos, documentos, definicoes });
   }, []);
 
   useEffect(() => {
