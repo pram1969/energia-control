@@ -10,14 +10,14 @@ export function ListaFaturas({ faturas }) {
   const lista = faturas.filter((f) => filtro === 'todas' || f.energia === filtro).sort((a, b) => b.fim.localeCompare(a.fim));
   return (
     <>
-      <Titulo acao={<Ligacao href="#/fatura/nova"><LuPlus /> Nova</Ligacao>}>Faturas</Titulo>
+      <Titulo>Faturas</Titulo>
       <div className="mb-3 flex gap-2">
         {[['todas', 'Todas'], ['ele', 'Eletricidade'], ['gas', 'Gás']].map(([v, t]) => (
           <Botao key={v} v={filtro === v ? 'primario' : 'secundario'} aria-pressed={filtro === v} onClick={() => setFiltro(v)}>{t}</Botao>
         ))}
       </div>
       {!lista.length && <Cartao><p className="text-sm text-slate-600">Ainda não há faturas neste filtro.</p></Cartao>}
-      <ul className="space-y-2">
+      <ul className="space-y-2 pb-16">
         {lista.map((f) => {
           const a = analisar(f);
           const Icone = f.energia === 'ele' ? LuZap : LuFlame;
@@ -37,6 +37,9 @@ export function ListaFaturas({ faturas }) {
           );
         })}
       </ul>
+      <a href="#/fatura/nova" className="fixed right-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-10 inline-flex min-h-14 items-center gap-2 rounded-full bg-blue-700 px-5 text-sm font-semibold text-white shadow-lg active:bg-blue-800">
+        <LuPlus className="size-5" /> Nova fatura
+      </a>
     </>
   );
 }
